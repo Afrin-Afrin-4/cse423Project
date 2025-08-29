@@ -1,0 +1,73 @@
+from OpenGL.GL import *
+from OpenGL.GLUT import *
+from OpenGL.GLU import *
+import random
+
+
+camera_pos = (0, 0, 500) #camera r variables
+fovY = 120  # Field of view
+
+# Star settings
+NUM_STARS = 1000
+# Each star: x, y, z, base_brightness
+stars = [(random.uniform(-1500, 1500), #x hori
+          random.uniform(-1500, 1500),#y vert
+          random.uniform(0, -1000),  # Start from z=0 (front) to -1000 z depth
+          random.uniform(0.5, 1.0)) for _ in range(NUM_STARS)] #base er brightness
+
+
+def setupCamera():
+    glMatrixMode(GL_PROJECTION)
+    glLoadIdentity()
+    gluPerspective(fovY, 1.25, 0.1, 1500)
+    glMatrixMode(GL_MODELVIEW)
+    glLoadIdentity()
+
+    x, y, z = camera_pos
+    gluLookAt(x, y, z, 0, 0, 0, 0, 1, 0)
+
+
+def draw_stars():
+    glPointSize(2)
+    glBegin(GL_POINTS)
+    for x, y, z, base_brightness in stars:
+        # Twinkling effect
+        brightness = max(0, min(1, base_brightness + random.uniform(-0.2, 0.2)))
+        glColor3f(brightness, brightness, brightness)
+        glVertex3f(x, y, z)
+    glEnd()
+
+
+def showScreen():
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
+    glLoadIdentity()
+    glViewport(0, 0, 1000, 800)
+
+    setupCamera()
+    draw_stars()
+
+    glutSwapBuffers()
+
+
+def idle():
+    glutPostRedisplay()
+
+
+def main():
+    glutInit()
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH)
+    glutInitWindowSize(1000, 800)
+    glutInitWindowPosition(0, 0)
+    glutCreateWindow(b"Twinkling Star Field ")
+
+    glutDisplayFunc(showScreen)
+    glutIdleFunc(idle)
+
+    glEnable(GL_DEPTH_TEST)
+    glClearColor(0, 0, 0, 1)  # Black background
+
+    glutMainLoop()
+
+
+if __name__ == "__main__":
+    main()
